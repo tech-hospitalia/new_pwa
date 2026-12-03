@@ -1,0 +1,16 @@
+# D-68 container images: never ship secrets, local state, build output or test material.
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+.git
+.claude
+.env
+.env.*
+**/.env
+**/.env.*
+test-results
+playwright-report
+**/*.log
+infra/terraform/**/.terraform
+.pnpm-store

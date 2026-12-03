@@ -1,0 +1,39 @@
+# Risk register
+
+Severity: H/M/L (proposed, engineering view; clinical severity requires clinical-owner review). Owner placeholders are roles, not people.
+
+| ID | Risk | Sev | Control / mitigation | Owner | Status |
+|---|---|---|---|---|---|
+| R-01 | Cross-tenant data disclosure via missing filter, pooled connection reuse, or cache key | H | FORCE RLS on all tenant tables; transaction-local `app.tenant_id`; non-owner runtime role without BYPASSRLS; composite FKs; isolation + pool-reuse tests block release | Security architect | controls implemented Phase 1; tests in CI |
+| R-02 | Tenant spoofing via Host / X-Forwarded-Host | H | Server-side verified-domain mapping; forwarded headers honoured only from configured trusted proxy IPs; unknown host → generic 404 | Security architect | implemented |
+| R-03 | Telemedicine vendor unreachable / unverified (Stream) | H | Feature disabled server-side; endpoints fail closed; no simulated calls | Product owner | **blocked** — needs network + sandbox credentials |
+| R-04 | Official docs unreachable from build environment → API misuse risk | M | Pin versions from registry, code against installed types, re-verify docs before Phase 3/5 (V-01) | Principal architect | open |
+| R-05 | Dev IdP mistaken for production identity | H | `oidc-provider` lives in `infra/dev-idp`, refuses to start when `NODE_ENV=production`; production requires approved OIDC IdP with workforce MFA | DevSecOps | implemented (guard); prod IdP not selected |
+| R-06 | PHI leakage into logs/URLs/analytics | H | Structured logger with redaction allowlist; opaque IDs; no analytics SDKs; no-store on sensitive responses | Security architect | partial |
+| R-07 | Regulatory applicability (EG Law 151/2020, KSA PDPL, telehealth licensing) unresolved | H | No real patients; jurisdictions disabled for real care until counsel review | Product owner + counsel | open |
+| R-08 | Audit tampering | M | Append-only grants + trigger; per-tenant SHA-256 hash chain with `pnpm audit:verify` (migration 0012, 2026-11-30); remaining: daily export of chain heads to restricted write-once storage | Security architect | **partly fixed** |
+| R-09 | Node 22 approaching end of LTS (newer LTS 24/26 exist) | L | Upgrade to Node 24 LTS before pilot; CI matrix | DevSecOps | open |
+| R-10 | Docker daemon unavailable; local reproducibility relies on host PostgreSQL | L | `infra/docker-compose.yml` for developers; scripts support both | DevSecOps | open |
+| R-11 | Workforce MFA not verified (dev IdP has none) | H | Release blocker for provider/admin go-live; select IdP supporting MFA + revocation | Security architect | open |
+| R-12 | Arabic clinical terminology accuracy | M | Clinician-approved glossary; translations marked draft | Clinical owner | open |
+| R-13 | Web CSP allows inline scripts ('unsafe-inline') | M | Move to nonce-based CSP before pilot | Security architect | **fixed 2026-11-30**: per-request nonce + 'strict-dynamic' via Next proxy; tests in `packages/web-bff/src/security.test.ts` and E2E |
+| R-14 | BFF→API trust was by peer IP only | M | HMAC-signed forwarded requests (`x-hl-internal`, ±60 s), required in production (2026-11-30); private network still required | Security architect | **fixed 2026-11-30** (signature); deployment network open |
+| R-15 | Rate limiter is in-memory per process | L | Shared store before horizontal scaling | DevSecOps | open |
+| R-16 | IdP SSO session could re-authenticate the previous user on shared devices | H | `prompt=login` on every sign-in (found by AT15 E2E, fixed 2026-11-28); add RP-initiated IdP logout with production IdP | Security architect | mitigated |
+| R-17 | Slot generation and RLS helper functions run per row; performance under realistic load unmeasured | M | Load model + `EXPLAIN ANALYZE` before pilot; cache-free by design (tenant safety) | Principal architect | open |
+| R-18 | Outbox worker runs inside the API process | L | Same code can run as a separate process (`OUTBOX_WORKER=off` on API); SKIP LOCKED leases allow several workers | DevSecOps | open |
+| R-19 | Provider onboarding had no UI | L | Admin onboarding: profile for provider-role member, login link, credentials; approval only via verified credential (2026-11-30) | Product | **fixed 2026-11-30** |
+| R-20 | Worker definer functions (`claim_outbox`, `expire_stale_holds`, `booking_state`, `deliver_notification`) are executable by the request-serving role | L | Separate `hl_worker` role and pool; revoke from `hl_app` (security review LOW) | Security architect | **fixed 2026-11-30**: `hl_worker` role (migration 0006); request role denied worker functions |
+| R-21 | Tenant admin booking/member lists join patient names with service names (service may imply clinical information) | M | Clinical owner decision: mask service for admin or restrict to scheduler role | Clinical owner + product | **accepted by owner 2026-11-28** (ADR-0007) |
+| R-22 | Surface bypass via case-variant paths (security review HIGH) | H | Canonical-path gate + `@Surface` guard; regression tests | Security architect | **fixed 2026-11-28** |
+| R-23 | Sign-in rate limit (20/min per IP) is shared by the whole E2E suite; adding sign-ins can make unrelated specs fail with RATE_LIMITED | L | Specs sign in once per person (separate contexts); consider a test-only higher limit configured server-side, never in production | Eng | open |
+| R-24 | Real back/forward cache restoration and Home Screen behaviour cannot be verified by Playwright | H | Gate 3b-10: 18 real-device cases (Android Chrome, iPhone Safari, iPhone Home Screen) before pilot; automated handler + no-store as defence in depth | QA + Security | open (release blocker for PWA) |
+| R-25 | Encounter access (D1) and release (D2) rules approved by owner but not yet by the clinical owner | M | Clinical owner sign-off before Phase 3a release; feature stays non-production until then. **Mechanism built 2026-12-02 (D-24, D-39…D-43):** the clinical owner accepts each release on the admin "Licence and release" screen (verified in-date licence, fresh sign-in, append-only audited record) and `pnpm release:gate` fails until every active tenant has accepted | Clinical owner | open until the clinical owner actually accepts a release; PWA-update interpretation (b) open with Mohamed |
+| R-26 | Generated PWA icons use a tenant initial; real tenant logos need authorization and asset review | L | Tenant branding upload in F01 (Phase 4) | Product | open |
+| R-27 | Sign-in rate limit is keyed by the TCP peer address; behind the BFF every user of a tenant shares one bucket (20/min), so busy tenants or shared clinic networks could be locked out, and the limit is not per real client | H | Key by the client address the BFF forwards inside its R-14-signed headers (and by account where possible); load-test sign-in bursts before pilot | Security architect | **mitigated in code 2026-12-02** (D-02, tests: `client-ip-throttle.test.ts`, `client-ip.test.ts`, `proxy.test.ts`, `server.test.ts`); open until the production ingress hop count is set and a load test of sign-in bursts is run |
+| R-28 | Intermittent failures can hide real regressions or be waved through as "flaky" — QA-09 looked flaky and was a real lost-input bug; QA-10 was a test-isolation leak; QA-08 is still open | M | Rule (advisor, 2026-12-02): a passing retry is not proof. Every intermittent failure gets a defect-register entry with a root cause and a regression test that fails first; no automatic test retries in CI | QA + Eng | open (QA-09…QA-14 fixed 2026-12-02, each with a root cause; QA-08 and QA-15 open) |
+
+## Verification actions
+- **V-01** Re-read official docs (Next.js, NestJS, PostgreSQL RLS, Stream Video React/Node, call types, permissions, webhooks) once network access is granted; update ADRs.
+- **V-02** Choose production IdP and verify MFA, revocation and per-tenant branding.
+- **V-03** Counsel review for EG and SA before enabling real care.

@@ -1,0 +1,37 @@
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ 0a0a0a0a-0000-4000-8000-00000000000a | aaaa0003-0000-4000-8000-000000000003
+(1 row)
+
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=3778.17..3778.26 rows=6 width=44) (actual time=6.448..6.460 rows=6 loops=1)
+   Group Key: bookings.status
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=1165
+   InitPlan 1 (returns $0)
+     ->  Result  (cost=0.00..0.26 rows=1 width=16) (actual time=0.114..0.114 rows=1 loops=1)
+           Buffers: shared hit=25
+   InitPlan 2 (returns $1)
+     ->  Result  (cost=0.00..0.26 rows=1 width=16) (actual time=0.432..0.433 rows=1 loops=1)
+           Buffers: shared hit=96
+   InitPlan 3 (returns $2)
+     ->  Result  (cost=0.00..0.26 rows=1 width=16) (actual time=0.945..0.946 rows=1 loops=1)
+           Buffers: shared hit=489
+   InitPlan 4 (returns $3)
+     ->  Result  (cost=0.00..0.26 rows=1 width=1) (actual time=0.180..0.180 rows=1 loops=1)
+           Buffers: shared hit=19
+   ->  Bitmap Heap Scan on bookings  (cost=694.53..3741.33 rows=7160 width=4) (actual time=2.560..4.644 rows=13540 loops=1)
+         Recheck Cond: ((tenant_id = $0) AND (starts_at >= (now() - '30 days'::interval)))
+         Filter: ((patient_id = $1) OR (provider_id = $2) OR $3)
+         Heap Blocks: exact=385
+         Buffers: shared hit=1152
+         ->  Bitmap Index Scan on bookings_tenant_starts  (cost=0.00..692.74 rows=13632 width=0) (actual time=0.927..0.927 rows=13540 loops=1)
+               Index Cond: ((tenant_id = $0) AND (starts_at >= (now() - '30 days'::interval)))
+               Buffers: shared hit=163
+ Planning:
+   Buffers: shared hit=262
+ Planning Time: 0.636 ms
+ Execution Time: 6.584 ms
+(28 rows)
+

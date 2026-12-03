@@ -1,0 +1,10 @@
+{
+  "summary": {
+    "ar": "إصدار تجريبي: الفروع، والبحث عن المرضى، وقبول الإصدار السريري",
+    "en": "Synthetic release: branches, patient search and clinical release acceptance"
+  },
+  "blockers": [
+    { "id": "R-25", "title": { "ar": "المراجعة القانونية لمصر والسعودية معلقة", "en": "Counsel review for Egypt and Saudi Arabia pending" } },
+    { "id": "QA-15", "title": { "ar": "تكرار إعلان رسائل الخطأ في ستة نماذج", "en": "Error messages announced twice in six forms" } }
+  ]
+}

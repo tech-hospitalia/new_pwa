@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(psql * DROP DATABASE*)",
+      "Bash(curl * | sh)",
+      "Bash(curl * | bash)",
+      "Bash(npx * deploy*)",
+      "Bash(pnpm * deploy*)"
+    ]
+  }
+}

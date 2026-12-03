@@ -1,0 +1,71 @@
+:root {
+  /* Neutral defaults; each tenant overrides these validated tokens on <html>. */
+  --brand-primary: #1f2937;
+  --brand-primary-strong: #111827;
+  --brand-on-primary: #ffffff;
+  --brand-surface: #ffffff;
+  --brand-text: #111827;
+  --brand-font: system-ui, sans-serif;
+  /* Patient surfaces sampled from the reference sheets; tints derive from the tenant primary so they follow each brand. */
+  --patient-canvas: #fafafa;
+  --patient-input: #f5f5f5;
+  --brand-soft: color-mix(in srgb, var(--brand-primary) 12%, #ffffff);
+}
+
+html {
+  font-family: var(--brand-font);
+  color: var(--brand-text);
+  background: var(--brand-surface);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-primary-strong);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ADR-0010: page is entering or returning from the back/forward cache; nothing private may be painted. */
+html[data-privacy-hidden] body {
+  visibility: hidden;
+}
+
+/*
+ * Admin workspace tokens (separate from tenant patient branding). Sampled from the owner reference
+ * (Hospitalia-PWA-UI-Instructions.md): canvas #F8F9FC, sidebar #2F195E, selected row #452F6E, table header #F2F4F8,
+ * Inter/Cairo, 24 px semibold titles. PROVISIONAL: the teal accent hex, borders and text colours (not supplied); fonts
+ * are named but not bundled, so system fallbacks render until approved.
+ */
+.admin-ws {
+  --admin-canvas: #f8f9fc;
+  --admin-surface: #ffffff;
+  --admin-text: #1c1a2e;
+  --admin-muted: #55526b;
+  --admin-border: #e3e2ec;
+  --admin-sidebar: #2f195e;
+  --admin-sidebar-text: #ffffff;
+  --admin-sidebar-muted: #d9d3f5;
+  --admin-sidebar-active: #452f6e;
+  --admin-accent: #2dd4bf;
+  --admin-table-head: #f2f4f8;
+  font-family: Inter, Cairo, system-ui, sans-serif;
+  color: var(--admin-text);
+  background: var(--admin-canvas);
+}
+.admin-ws h1 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+}
+.admin-ws aside :focus-visible {
+  outline-color: #ffffff;
+}

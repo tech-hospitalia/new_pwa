@@ -1,0 +1,21 @@
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ 0a0a0a0a-0000-4000-8000-00000000000a | aaaa0003-0000-4000-8000-000000000003
+(1 row)
+
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=16112.45..16112.54 rows=6 width=44) (actual time=1568.126..1568.146 rows=6 loops=1)
+   Group Key: status
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=94178 read=530 dirtied=25
+   ->  Index Scan using bookings_tenant_starts on bookings  (cost=0.67..16089.70 rows=4550 width=4) (actual time=3.129..1561.543 rows=13500 loops=1)
+         Index Cond: ((tenant_id = app.current_tenant_id()) AND (starts_at >= (now() - '30 days'::interval)))
+         Filter: ((patient_id = app.current_patient_id()) OR (provider_id = app.current_provider_id()) OR app.has_role(VARIADIC '{scheduler,tenant_admin}'::app.member_role[]))
+         Buffers: shared hit=94167 read=528 dirtied=25
+ Planning:
+   Buffers: shared hit=791 read=90
+ Planning Time: 18.981 ms
+ Execution Time: 1568.201 ms
+(12 rows)
+

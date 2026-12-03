@@ -1,0 +1,25 @@
+node_modules/
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.pgdata/
+.dev-idp-keys/
+*.log
+next-env.d.ts
+
+# Local agent worktrees
+.claude/worktrees/
+
+# QA: browser auth/storage state and traces never enter git
+.auth/
+playwright/.auth/
+*.trace.zip
+
+# Terraform working directories (providers, local state); the lock file is committed.
+.terraform/

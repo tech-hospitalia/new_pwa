@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+/* Shared neutral tokens and base styles; each tenant overrides the validated --brand-* tokens on <html>. */
+@import '../../../../packages/ui/src/theme.css';
+@source '../../../../packages/ui/src';
+@source '../../../../packages/web-bff/src';

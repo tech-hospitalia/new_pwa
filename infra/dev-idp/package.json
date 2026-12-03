@@ -1,0 +1,9 @@
+{
+  "name": "@hl/dev-idp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local isolated OIDC provider for development and tests ONLY. Refuses to run in production.",
+  "scripts": { "start": "node src/server.js", "typecheck": "node --check src/server.js" },
+  "dependencies": { "oidc-provider": "9.15.1" }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "healthtech-whitelabel",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0 <27"
+  },
+  "scripts": {
+    "setup:local": "bash infra/scripts/setup-local.sh",
+    "db:migrate": "pnpm --filter @hl/api db:migrate",
+    "db:seed": "pnpm --filter @hl/api db:seed",
+    "release:gate": "pnpm --filter @hl/api release:gate",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test --trace off",
+    "build": "pnpm -r build",
+    "audit": "pnpm audit --prod",
+    "audit:verify": "pnpm --filter @hl/api audit:verify",
+    "test:e2e:pwa": "playwright test --trace off --project pwa-chromium",
+    "test:e2e:mobile": "playwright test --trace off --project mobile-chromium --project mobile-iphone-viewport",
+    "test:e2e:cross": "bash infra/scripts/qa-e2e-cross.sh",
+    "test:e2e:perf": "QA_PERF=1 playwright test --trace off --project perf-lab",
+    "qa:restore-drill": "bash infra/scripts/qa-restore-drill.sh"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "eslint": "10.16.0",
+    "pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

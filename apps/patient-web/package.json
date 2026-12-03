@@ -1,0 +1,29 @@
+{
+  "name": "@hl/patient-web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000 --keepAliveTimeout 65000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hl/contracts": "workspace:*",
+    "@hl/i18n": "workspace:*",
+    "@hl/patient-flow": "workspace:*",
+    "@hl/tenant-config": "workspace:*",
+    "@hl/ui": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "@hl/web-bff": "workspace:*"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@hl/web-bff",
+  "version": "0.0.0",
+  "files": ["dist"],
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": { "types": "./src/server.ts", "default": "./dist/server.js" },
+    "./proxy": { "types": "./src/proxy.ts", "default": "./dist/proxy.js" },
+    "./client": { "types": "./src/client.ts", "default": "./dist/client.js" },
+    "./shell": { "types": "./src/shell.tsx", "default": "./dist/shell.js" },
+    "./admin-shell": { "types": "./src/admin-shell.tsx", "default": "./dist/admin-shell.js" },
+    "./lang": { "types": "./src/lang.ts", "default": "./dist/lang.js" },
+    "./security": { "types": "./src/security.ts", "default": "./dist/security.js" },
+    "./proxy-edge": { "types": "./src/proxy.edge.ts", "default": "./dist/proxy.edge.js" },
+    "./next-config": { "types": "./src/next-config.ts", "default": "./dist/next-config.js" },
+    "./pwa": { "types": "./src/pwa.ts", "default": "./dist/pwa.js" },
+    "./pwa-routes": { "types": "./src/pwa-routes.tsx", "default": "./dist/pwa-routes.js" },
+    "./pwa-client": { "types": "./src/pwa-client.tsx", "default": "./dist/pwa-client.js" },
+    "./patient-search": { "types": "./src/patient-search.tsx", "default": "./dist/patient-search.js" },
+    "./health": { "types": "./src/health.ts", "default": "./dist/health.js" },
+    "./admin-nav": { "types": "./src/admin-nav.ts", "default": "./dist/admin-nav.js" },
+    "./config": { "types": "./src/config.ts", "default": "./dist/config.js" }
+  },
+  "scripts": { "build": "tsc -p tsconfig.build.json", "typecheck": "tsc -p tsconfig.json --noEmit" },
+  "dependencies": {
+    "@hl/contracts": "workspace:*",
+    "@hl/domain": "workspace:*",
+    "@hl/i18n": "workspace:*",
+    "@hl/tenant-config": "workspace:*",
+    "@hl/ui": "workspace:*",
+    "server-only": "0.0.1"
+  },
+  "peerDependencies": { "next": "16.4.6", "react": "19.3.1" },
+  "devDependencies": { "next": "16.4.6", "react": "19.3.1", "@types/react": "19.3.3" }
+}

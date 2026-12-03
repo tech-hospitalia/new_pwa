@@ -1,0 +1,17 @@
+### $ pnpm lint   (2026-11-28T02:12:58Z)
+exit_code=0
+### $ pnpm typecheck   (2026-11-28T02:13:00Z)
+exit_code=0
+### $ pnpm test   (2026-11-28T02:13:08Z)
+ Test Files  6 passed (6)
+      Tests  30 passed (30)
+exit_code=0
+### $ pnpm test:integration   (2026-11-28T02:13:09Z)
+ Test Files  5 passed (5)
+      Tests  75 passed (75)
+exit_code=0
+### $ pnpm build   (2026-11-28T02:13:16Z)
+exit_code=0
+### $ pnpm test:e2e   (2026-11-28T02:13:30Z)
+  21 passed (27.0s)
+exit_code=0

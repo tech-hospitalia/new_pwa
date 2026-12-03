@@ -1,0 +1,30 @@
+### $ pnpm lint   (2026-11-28T02:01:26Z)
+exit_code=0
+
+### $ pnpm typecheck   (2026-11-28T02:01:28Z)
+exit_code=0
+
+### $ pnpm test   (2026-11-28T02:01:36Z)
+ Test Files  6 passed (6)
+      Tests  30 passed (30)
+exit_code=0
+
+### $ pnpm test:integration   (2026-11-28T02:01:37Z)
+ Test Files  5 passed (5)
+      Tests  74 passed (74)
+exit_code=0
+
+### $ pnpm build   (2026-11-28T02:01:42Z)
+apps/provider-web build: ✓ Compiled successfully in 434ms
+apps/admin-web build: ✓ Compiled successfully in 425ms
+apps/patient-web build: ✓ Compiled successfully in 488ms
+exit_code=0
+
+### $ pnpm test:e2e   (2026-11-28T02:01:53Z)
+  21 passed (24.9s)
+exit_code=0
+
+### $ pnpm audit --prod   (2026-11-28T02:02:18Z)
+No known vulnerabilities found
+exit_code=0
+

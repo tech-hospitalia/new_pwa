@@ -1,0 +1,152 @@
+# GitLab CI — mirrors the local quality gates (see docs/STATUS.md). Synthetic data only; credentials are generated
+# per job by `pnpm setup:local` and never leave the job. No deploy stage (CLAUDE.md: never deploy without approval).
+
+workflow:
+  rules:
+    # Merge request pipelines for MRs; branch pipelines otherwise (no duplicates when an MR is open).
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+stages: [verify]
+
+variables:
+  NEXT_TELEMETRY_DISABLED: "1"
+  PNPM_STORE_DIR: "$CI_PROJECT_DIR/.pnpm-store"
+
+# Same image for both jobs: Node + the Chromium build that matches @playwright/test 1.63.0.
+default:
+  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  interruptible: true
+  cache:
+    key:
+      files: [pnpm-lock.yaml]
+    paths: [.pnpm-store]
+  before_script:
+    - node --version
+    - corepack enable
+    - pnpm config set store-dir "$PNPM_STORE_DIR"
+    - pnpm install --frozen-lockfile
+
+checks:
+  stage: verify
+  script:
+    - pnpm -r --filter './packages/*' build
+    - pnpm lint
+    - pnpm typecheck
+    - pnpm test
+    - pnpm audit --prod
+
+full-stack:
+  stage: verify
+  timeout: 30m
+  services:
+    - name: postgres:16
+      alias: postgres
+    # D-60 / ADR-0015: a real Valkey for the shared rate-limit tests (pinned; same 7.2 line as the local Ubuntu valkey-server).
+    - name: valkey/valkey:7.2.16
+      alias: valkey
+  variables:
+    TEST_VALKEY_URL: "redis://valkey:6379"
+    POSTGRES_PASSWORD: ci-superuser-only
+    # Superuser is used only by the bootstrap; the app and tests use the generated hl_app / hl_migrator roles.
+    PG_SUPERUSER_URL: "postgres://postgres:ci-superuser-only@postgres:5432/postgres"
+    PGHOST_ADDR: postgres
+  script:
+    - apt-get update -qq && apt-get install -y -qq postgresql-client >/dev/null
+    - until pg_isready -h postgres -U postgres; do sleep 2; done
+    - pnpm setup:local
+    - pnpm test:integration
+    - pnpm build
+    - pnpm test:e2e
+  artifacts:
+    when: on_failure
+    expire_in: 7 days
+    paths:
+      - test-results/
+      - playwright-report/
+
+# QA (approved 2026-12-01): the functional suites on Firefox and WebKit. The image ships both engines; nothing is installed.
+# A normal job: failures stay visible (no allow_failure, no retries). Non-Chromium engines and Node use the system resolver,
+# so the synthetic *.localhost tenant hosts are mapped to loopback first.
+e2e-cross:
+  stage: verify
+  timeout: 45m
+  services:
+    - name: postgres:16
+      alias: postgres
+  variables:
+    POSTGRES_PASSWORD: ci-superuser-only
+    PG_SUPERUSER_URL: "postgres://postgres:ci-superuser-only@postgres:5432/postgres"
+    PGHOST_ADDR: postgres
+  script:
+    - apt-get update -qq && apt-get install -y -qq postgresql-client >/dev/null
+    - until pg_isready -h postgres -U postgres; do sleep 2; done
+    - echo "127.0.0.1 hospitalia.localhost provider.hospitalia.localhost admin.hospitalia.localhost pending.hospitalia.localhost saudi-demo.localhost provider.saudi-demo.localhost admin.saudi-demo.localhost unknown-tenant.localhost" >> /etc/hosts
+    - pnpm setup:local
+    - pnpm build
+    - pnpm test:e2e:cross
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - test-results/
+      - playwright-report/
+
+# D-51 (7): the edge Terraform is validated and its settings tested here — never planned against an account, never applied (no deploy).
+# Runs only when infra/terraform changes, to save CI minutes.
+terraform-edge:
+  stage: verify
+  image:
+    name: hashicorp/terraform:1.17.3
+    entrypoint: [""]
+  cache: []
+  before_script: []
+  variables:
+    CHECKPOINT_DISABLE: "1"
+    TF_IN_AUTOMATION: "1"
+  rules:
+    - changes:
+        - infra/terraform/**/*
+  script:
+    - terraform fmt -check -recursive infra/terraform
+    - |
+      for d in infra/terraform/aws/modules/edge infra/terraform/aws/modules/app infra/terraform/aws/envs/staging; do
+        terraform -chdir=$d init -backend=false -input=false -lockfile=readonly
+        terraform -chdir=$d validate
+        terraform -chdir=$d test
+      done
+
+# R18 container acceptance (advisor-approved 2026-12-03, D-75) — only when container inputs change, to protect the CI minute budget.
+# `rules:changes` limits branch pipelines; in merge-request pipelines GitLab compares the whole MR with its target, so the job also keeps a
+# content fingerprint of the container inputs (cached only after a passing run) and stops within a minute when they are unchanged.
+containers:
+  stage: verify
+  image: docker:29.9.3
+  timeout: 90m
+  services:
+    - name: docker:29.9.3-dind
+      alias: docker
+  cache:
+    key: containers-verified-v1
+    paths: [.containers-verified/]
+  before_script: []
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  rules:
+    - changes:
+        - infra/docker/**/*
+        - .dockerignore
+        - package.json
+        - apps/*/package.json
+        - packages/*/package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - packages/web-bff/src/next-config.ts
+        - scripts/container-check.sh
+        - scripts/container-portability-check.sh
+        - infra/scripts/ci-containers.sh
+  script:
+    - sh infra/scripts/ci-containers.sh

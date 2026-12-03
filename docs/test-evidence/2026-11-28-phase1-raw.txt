@@ -1,0 +1,43 @@
+### $ pnpm lint   (2026-11-28T01:02:16Z)
+exit_code=0
+
+### $ pnpm typecheck   (2026-11-28T01:02:18Z)
+packages/i18n typecheck: Done
+packages/domain typecheck: Done
+packages/ui typecheck: Done
+packages/tenant-config typecheck: Done
+apps/admin-web typecheck: Done
+apps/patient-web typecheck: Done
+apps/provider-web typecheck: Done
+apps/api typecheck: Done
+exit_code=0
+
+### $ pnpm test   (2026-11-28T01:02:23Z)
+ Test Files  5 passed (5)
+      Tests  27 passed (27)
+exit_code=0
+
+### $ pnpm test:integration   (2026-11-28T01:02:24Z)
+ Test Files  2 passed (2)
+      Tests  30 passed (30)
+exit_code=0
+
+### $ pnpm build   (2026-11-28T01:02:26Z)
+packages/contracts build: Done
+apps/patient-web build: ✓ Compiled successfully in 454ms
+apps/provider-web build: ✓ Compiled successfully in 647ms
+apps/admin-web build: ✓ Compiled successfully in 639ms
+apps/api build: Done
+apps/admin-web build: Done
+apps/provider-web build: Done
+apps/patient-web build: Done
+exit_code=0
+
+### $ pnpm test:e2e   (2026-11-28T01:02:34Z)
+  13 passed (11.8s)
+exit_code=0
+
+### $ pnpm audit --prod   (2026-11-28T01:02:46Z)
+No known vulnerabilities found
+exit_code=0
+

@@ -1,0 +1,11 @@
+ok: hl-api pushed as one index sha256:fecd0c65f426d62e40d80f5ece0da5aace70a183923a8758dfbde32192b1a044 (linux/amd64 linux/arm64)
+ok: hl-patient-web pushed as one index sha256:0e23b1625f5404b7eea6460b1a6162eaca9a98a3cb788f379f7b73d21136e101 (linux/amd64 linux/arm64)
+ok: hl-provider-web pushed as one index sha256:780f2cda3651e9df7fbfcd5c82eb20b0233c9e5975a83ab6484970d08e82b903 (linux/amd64 linux/arm64)
+ok: hl-admin-web pushed as one index sha256:e04a07e474b863e0eadcc0c9a71fc132304ef2cd43e13257c200badfaaa5c3c1 (linux/amd64 linux/arm64)
+ok: hl-api same digest runs on linux/amd64,linux/arm64 (arch, non-root, behaviour); no secrets in layers; no cloud SDK
+ok: hl-patient-web same digest runs on linux/amd64,linux/arm64 (arch, non-root, behaviour); no secrets in layers; no cloud SDK
+ok: hl-provider-web same digest runs on linux/amd64,linux/arm64 (arch, non-root, behaviour); no secrets in layers; no cloud SDK
+ok: hl-admin-web same digest runs on linux/amd64,linux/arm64 (arch, non-root, behaviour); no secrets in layers; no cloud SDK
+BLOCKED: Kubernetes (k3s) run of the same digests — this host forbids lowering oom_score_adj, so kubelet cannot start pods here.
+BLOCKED: ECS Fargate run of the same digests — needs an AWS account and approval (R18); not claimed.
+container portability check: Docker checks passed; Kubernetes and Fargate BLOCKED

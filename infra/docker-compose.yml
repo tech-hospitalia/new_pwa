@@ -1,0 +1,17 @@
+# Local services for developer machines with Docker (not executed in the authoring container — daemon unavailable, R-10).
+# Then run: PG_SUPERUSER_URL=postgres://postgres:local-only@127.0.0.1:5432/postgres pnpm setup:local
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - '127.0.0.1:5432:5432'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+      interval: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata: {}
